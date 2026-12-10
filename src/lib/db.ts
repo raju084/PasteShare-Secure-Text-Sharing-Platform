@@ -80,7 +80,12 @@ function getMemoryStore(): Map<string, PasteRecord> {
 
 export async function checkHealth(): Promise<boolean> {
   const pool = getPool();
-  if (!pool) return true;
+  if (!pool) {
+    if (process.env.VERCEL) {
+      throw new Error("DATABASE_URL is not configured");
+    }
+    return true;
+  }
   await ensureSchema(pool);
   await pool.query("SELECT 1");
   return true;
